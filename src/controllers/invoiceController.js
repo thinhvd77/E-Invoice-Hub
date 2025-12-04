@@ -16,7 +16,7 @@ function getClientIp(req) {
 }
 
 /**
- * Upload new invoice
+ * Upload new invoice (supports batch upload up to 10 invoices)
  */
 async function uploadInvoice(req, res) {
     try {
@@ -29,84 +29,121 @@ async function uploadInvoice(req, res) {
             });
         }
 
-        const xmlFile = files.xml[0];
-        const pdfFile = files.pdf[0];
+        const xmlFiles = files.xml;
+        const pdfFiles = files.pdf;
 
-        // Validate file types
-        if (!xmlFile.originalname.toLowerCase().endsWith('.xml')) {
+        // Validate file counts match
+        if (xmlFiles.length !== pdfFiles.length) {
             return res.status(400).json({
                 success: false,
-                message: 'File XML không hợp lệ'
+                message: `Số lượng file XML (${xmlFiles.length}) và PDF (${pdfFiles.length}) không khớp`
             });
         }
 
-        if (!pdfFile.originalname.toLowerCase().endsWith('.pdf')) {
+        // Validate max 10 files
+        if (xmlFiles.length > 10) {
             return res.status(400).json({
                 success: false,
-                message: 'File PDF không hợp lệ'
+                message: 'Tối đa 10 hóa đơn mỗi lần upload'
             });
         }
 
-        // Parse XML
-        const xmlContent = xmlFile.buffer.toString('utf-8');
-        const { invoice, items, taxSummary } = await parseInvoiceXml(xmlContent);
+        const results = [];
+        const errors = [];
 
-        // Check if invoice already exists
-        const existingId = await invoiceModel.existsByTemplateAndNumber(
-            invoice.invoice_template,
-            invoice.invoice_number
-        );
+        // Process each pair of files
+        for (let i = 0; i < xmlFiles.length; i++) {
+            const xmlFile = xmlFiles[i];
+            const pdfFile = pdfFiles[i];
 
-        if (existingId) {
-            return res.status(409).json({
-                success: false,
-                message: `Hóa đơn ${invoice.invoice_template}-${invoice.invoice_number} đã tồn tại`,
-                existingId
-            });
-        }
+            try {
+                // Validate file types
+                if (!xmlFile.originalname.toLowerCase().endsWith('.xml')) {
+                    errors.push(`File ${xmlFile.originalname} không phải file XML`);
+                    continue;
+                }
 
-        // Generate file paths
-        const xmlPath = fileHelper.generateFilePath(
-            xmlFile.originalname, 'xml',
-            invoice.invoice_number, invoice.invoice_template
-        );
-        const pdfPath = fileHelper.generateFilePath(
-            pdfFile.originalname, 'pdf',
-            invoice.invoice_number, invoice.invoice_template
-        );
+                if (!pdfFile.originalname.toLowerCase().endsWith('.pdf')) {
+                    errors.push(`File ${pdfFile.originalname} không phải file PDF`);
+                    continue;
+                }
 
-        // Save files
-        await fileHelper.saveFile(xmlFile.buffer, xmlPath.filepath);
-        await fileHelper.saveFile(pdfFile.buffer, pdfPath.filepath);
+                // Parse XML
+                const xmlContent = xmlFile.buffer.toString('utf-8');
+                const { invoice, items, taxSummary } = await parseInvoiceXml(xmlContent);
 
-        // Prepare upload info
-        const uploadInfo = {
-            xmlFilePath: xmlPath.filepath,
-            pdfFilePath: pdfPath.filepath,
-            xmlOriginalName: xmlFile.originalname,
-            pdfOriginalName: pdfFile.originalname,
-            ip: getClientIp(req),
-            userAgent: req.headers['user-agent'],
-            userName: req.body.userName || 'Anonymous',
-            details: {
-                xmlSize: xmlFile.size,
-                pdfSize: pdfFile.size
+                // Check if invoice already exists
+                const existingId = await invoiceModel.existsByTemplateAndNumber(
+                    invoice.invoice_template,
+                    invoice.invoice_number
+                );
+
+                if (existingId) {
+                    errors.push(`Hóa đơn ${invoice.invoice_template}-${invoice.invoice_number} đã tồn tại`);
+                    continue;
+                }
+
+                // Generate file paths
+                const xmlPath = fileHelper.generateFilePath(
+                    xmlFile.originalname, 'xml',
+                    invoice.invoice_number, invoice.invoice_template
+                );
+                const pdfPath = fileHelper.generateFilePath(
+                    pdfFile.originalname, 'pdf',
+                    invoice.invoice_number, invoice.invoice_template
+                );
+
+                // Save files
+                await fileHelper.saveFile(xmlFile.buffer, xmlPath.filepath);
+                await fileHelper.saveFile(pdfFile.buffer, pdfPath.filepath);
+
+                // Prepare upload info
+                const uploadInfo = {
+                    xmlFilePath: xmlPath.filepath,
+                    pdfFilePath: pdfPath.filepath,
+                    xmlOriginalName: xmlFile.originalname,
+                    pdfOriginalName: pdfFile.originalname,
+                    ip: getClientIp(req),
+                    userAgent: req.headers['user-agent'],
+                    userName: req.body.userName || 'Anonymous',
+                    details: {
+                        xmlSize: xmlFile.size,
+                        pdfSize: pdfFile.size
+                    }
+                };
+
+                // Save to database
+                const result = await invoiceModel.create(invoice, items, taxSummary, uploadInfo);
+
+                results.push({
+                    id: result.id,
+                    invoice_template: result.invoice_template,
+                    invoice_number: result.invoice_number,
+                    issue_date: result.issue_date,
+                    total_amount: result.total_amount
+                });
+
+            } catch (fileError) {
+                errors.push(`Lỗi xử lý ${xmlFile.originalname}: ${fileError.message}`);
             }
-        };
+        }
 
-        // Save to database
-        const result = await invoiceModel.create(invoice, items, taxSummary, uploadInfo);
+        // Determine response status
+        if (results.length === 0 && errors.length > 0) {
+            return res.status(400).json({
+                success: false,
+                message: errors.join('; '),
+                errors
+            });
+        }
 
         res.status(201).json({
             success: true,
-            message: 'Upload hóa đơn thành công',
-            data: {
-                id: result.id,
-                invoice_template: result.invoice_template,
-                invoice_number: result.invoice_number,
-                issue_date: result.issue_date,
-                total_amount: result.total_amount
-            }
+            message: results.length === 1 
+                ? 'Upload hóa đơn thành công'
+                : `Upload thành công ${results.length} hóa đơn` + (errors.length > 0 ? `, ${errors.length} lỗi` : ''),
+            data: results,
+            errors: errors.length > 0 ? errors : undefined
         });
 
     } catch (error) {
@@ -130,6 +167,7 @@ async function searchInvoices(req, res) {
             buyer_tax_code,
             buyer_name,
             seller_name,
+            issue_date,
             from_date,
             to_date,
             min_amount,
@@ -145,6 +183,7 @@ async function searchInvoices(req, res) {
             buyer_tax_code,
             buyer_name,
             seller_name,
+            issue_date,
             from_date,
             to_date,
             min_amount,

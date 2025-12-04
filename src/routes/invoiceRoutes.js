@@ -24,8 +24,8 @@ const upload = multer({
 
 // File upload fields
 const uploadFields = upload.fields([
-    { name: 'xml', maxCount: 1 },
-    { name: 'pdf', maxCount: 1 }
+    { name: 'xml', maxCount: 10 },
+    { name: 'pdf', maxCount: 10 }
 ]);
 
 // Routes

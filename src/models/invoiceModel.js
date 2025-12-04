@@ -189,6 +189,12 @@ class InvoiceModel {
             paramIndex++;
         }
 
+        if (filters.issue_date) {
+            whereConditions.push(`DATE(issue_date) = $${paramIndex}`);
+            params.push(filters.issue_date);
+            paramIndex++;
+        }
+
         if (filters.from_date) {
             whereConditions.push(`issue_date >= $${paramIndex}`);
             params.push(filters.from_date);

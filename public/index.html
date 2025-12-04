@@ -1,910 +1,496 @@
 <!DOCTYPE html>
 <html lang="vi">
-    <head>
-        <meta charset="UTF-8" />
-        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <title>Hệ thống Quản lý Hóa đơn Điện tử</title>
-        <link href="css/bootstrap.min.css" rel="stylesheet" />
-        <link href="css/bootstrap-icons.min.css" rel="stylesheet" />
-        <style>
-            :root {
-                --primary-color: rgb(174, 28, 63);
-                --secondary-color: #64748b;
-                --success-color: #22c55e;
-                --danger-color: #ef4444;
-                --warning-color: #f59e0b;
-                --bg-light: #f8fafc;
-            }
 
-            body {
-                font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-                background-color: var(--bg-light);
-            }
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="./images/logo.ico" />
+    <title>E-Invoice Hub | Quản lý hóa đơn điện tử</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;500;600;700&family=Poppins:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link href="css/bootstrap.min.css" rel="stylesheet" />
+    <link href="css/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="css/style.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/airbnb.css">
+</head>
 
-            .navbar {
-                background: var(--primary-color);
-                box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-            }
-
-            .navbar-brand {
-                font-weight: 700;
-                font-size: 1.4rem;
-            }
-
-            .card {
-                border: none;
-                border-radius: 12px;
-                box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-                transition: transform 0.2s, box-shadow 0.2s;
-            }
-
-            .card:hover {
-                transform: translateY(-2px);
-                box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
-            }
-
-            .card-header {
-                background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-                border-bottom: 1px solid #e2e8f0;
-                font-weight: 600;
-                border-radius: 12px 12px 0 0 !important;
-            }
-
-            .btn-primary {
-                background: linear-gradient(
-                    135deg,
-                    var(--primary-color),
-                    #d81d1d
-                );
-                border: none;
-                padding: 10px 24px;
-                font-weight: 500;
-                border-radius: 8px;
-            }
-
-            .btn-primary:hover {
-                background: linear-gradient(135deg, #d81d1d, #af1e1e);
-                transform: translateY(-1px);
-            }
-
-            .btn-outline-primary {
-                border-color: var(--primary-color);
-                color: var(--primary-color);
-            }
-
-            .btn-outline-primary:hover {
-                background-color: var(--primary-color);
-                border-color: var(--primary-color);
-            }
-
-            .form-control,
-            .form-select {
-                border-radius: 8px;
-                border: 1px solid #e2e8f0;
-                padding: 10px 14px;
-            }
-
-            .form-control:focus,
-            .form-select:focus {
-                border-color: var(--primary-color);
-                box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
-            }
-
-            .table {
-                margin-bottom: 0;
-            }
-
-            .table th {
-                background-color: #f8fafc;
-                font-weight: 600;
-                color: var(--secondary-color);
-                border-bottom: 2px solid #e2e8f0;
-            }
-
-            .table td {
-                vertical-align: middle;
-                padding: 12px;
-            }
-
-            .table-hover tbody tr:hover {
-                background-color: #f1f5f9;
-                cursor: pointer;
-            }
-
-            .badge-status {
-                padding: 6px 12px;
-                border-radius: 20px;
-                font-weight: 500;
-                font-size: 0.85rem;
-            }
-
-            .upload-zone {
-                border: 2px dashed #cbd5e1;
-                border-radius: 12px;
-                padding: 40px;
-                text-align: center;
-                cursor: pointer;
-                transition: all 0.3s;
-                background-color: #fafafa;
-                position: relative;
-            }
-
-            .upload-zone input[type="file"] {
-                position: absolute;
-                width: 100%;
-                height: 100%;
-                top: 0;
-                left: 0;
-                opacity: 0;
-                cursor: pointer;
-            }
-
-            .upload-zone:hover,
-            .upload-zone.dragover {
-                border-color: var(--primary-color);
-                background-color: #eff6ff;
-            }
-
-            .upload-zone i {
-                font-size: 3rem;
-                color: var(--secondary-color);
-            }
-
-            .stats-card {
-                background: linear-gradient(
-                    135deg,
-                    var(--primary-color),
-                    #d81d1d
-                );
-                color: white;
-                border-radius: 12px;
-                padding: 24px;
-            }
-
-            .stats-card.success {
-                background: linear-gradient(
-                    135deg,
-                    var(--success-color),
-                    #16a34a
-                );
-            }
-
-            .stats-card.warning {
-                background: linear-gradient(
-                    135deg,
-                    var(--warning-color),
-                    #d97706
-                );
-            }
-
-            .stats-card.info {
-                background: linear-gradient(135deg, #06b6d4, #0891b2);
-            }
-
-            .stats-number {
-                font-size: 2rem;
-                font-weight: 700;
-            }
-
-            .modal-header {
-                background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-                border-radius: 12px 12px 0 0;
-            }
-
-            .modal-content {
-                border-radius: 12px;
-                border: none;
-            }
-
-            .nav-tabs .nav-link {
-                border: none;
-                color: var(--secondary-color);
-                padding: 12px 24px;
-                font-weight: 500;
-            }
-
-            .nav-tabs .nav-link.active {
-                color: var(--primary-color);
-                border-bottom: 3px solid var(--primary-color);
-                background: transparent;
-            }
-
-            .pagination .page-link {
-                border-radius: 8px;
-                margin: 0 2px;
-            }
-
-            .toast-container {
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                z-index: 9999;
-            }
-
-            .loading-overlay {
-                position: fixed;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background: rgba(255, 255, 255, 0.8);
-                display: flex;
-                align-items: center;
-                justify-content: center;
-                z-index: 9998;
-            }
-
-            .spinner-border {
-                width: 3rem;
-                height: 3rem;
-            }
-
-            .file-input-wrapper {
-                position: relative;
-                overflow: hidden;
-                display: inline-block;
-            }
-
-            .file-input-wrapper input[type="file"] {
-                position: absolute;
-                left: 0;
-                top: 0;
-                opacity: 0;
-                cursor: pointer;
-                width: 100%;
-                height: 100%;
-            }
-
-            .invoice-detail-header {
-                background: linear-gradient(135deg, #f8fafc, #f1f5f9);
-                padding: 20px;
-                border-radius: 12px;
-                margin-bottom: 20px;
-            }
-
-            .invoice-items-table th {
-                font-size: 0.85rem;
-            }
-
-            @media (max-width: 768px) {
-                .stats-card {
-                    margin-bottom: 15px;
-                }
-
-                .table-responsive {
-                    font-size: 0.9rem;
-                }
-            }
-        </style>
-    </head>
-    <body>
-        <!-- Navbar -->
-        <nav class="navbar navbar-expand-lg navbar-dark mb-4">
-            <div class="container">
-                <img src="./images/logo.png" alt="" height="45" class="me-2" />
-                <button
-                    class="navbar-toggler"
-                    type="button"
-                    data-bs-toggle="collapse"
-                    data-bs-target="#navbarNav"
-                >
-                    <span class="navbar-toggler-icon"></span>
+<body>
+    <!-- Floating Navbar -->
+    <nav class="navbar-floating">
+        <div class="navbar-container">
+            <!-- logo image -->
+            <img src="./images/logo.png" alt="E-Invoice Hub Logo" height="50" />
+            <h1 class="brand-text">E-Invoice Hub</h1>
+            <div class="navbar-actions">
+                <button type="button" class="btn-upload" onclick="showSection('upload')">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                        <polyline points="17 8 12 3 7 8"></polyline>
+                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                    </svg>
+                    <span>Upload</span>
                 </button>
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item">
-                            <a
-                                class="nav-link active"
-                                href="#"
-                                onclick="showSection('dashboard')"
-                            >
-                                <i class="bi bi-speedometer2 me-1"></i>Tổng quan
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a
-                                class="nav-link"
-                                href="#"
-                                onclick="showSection('upload')"
-                            >
-                                <i class="bi bi-cloud-upload me-1"></i>Upload
-                            </a>
-                        </li>
-                        <li class="nav-item">
-                            <a
-                                class="nav-link"
-                                href="#"
-                                onclick="showSection('search')"
-                            >
-                                <i class="bi bi-search me-1"></i>Tra cứu
-                            </a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </nav>
-
-        <!-- Toast Container -->
-        <div class="toast-container" id="toastContainer"></div>
-
-        <!-- Loading Overlay -->
-        <div class="loading-overlay" id="loadingOverlay" style="display: none">
-            <div class="text-center">
-                <div class="spinner-border text-primary" role="status">
-                    <span class="visually-hidden">Loading...</span>
-                </div>
-                <p class="mt-3 text-muted">Đang xử lý...</p>
             </div>
         </div>
+    </nav>
 
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay" style="display: none">
+        <div class="loading-content">
+            <div class="loading-spinner"></div>
+            <p class="loading-text">Đang xử lý...</p>
+        </div>
+    </div>
+
+    <main class="main-content">
         <div class="container">
             <!-- Dashboard Section -->
             <section id="dashboardSection">
-                <div class="row mb-4">
-                    <div class="col-md-3 col-sm-6 mb-3">
-                        <div class="stats-card">
-                            <div
-                                class="d-flex justify-content-between align-items-center"
-                            >
-                                <div>
-                                    <div
-                                        class="stats-number"
-                                        id="statsTotalInvoices"
-                                    >
-                                        0
-                                    </div>
-                                    <div>Tổng hóa đơn</div>
-                                </div>
-                                <i class="bi bi-receipt fs-1 opacity-50"></i>
+                <!-- Hero Stats Section -->
+                <div class="hero-section">
+                    <div class="hero-content">
+                        <h1 class="hero-title">Quản lý hóa đơn điện tử</h1>
+                        <p class="hero-subtitle">Lưu trữ, tìm kiếm và quản lý hóa đơn điện tử một cách hiệu quả</p>
+                    </div>
+                    <div class="stats-grid" id="statsGrid">
+                        <div class="stat-card stat-primary">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-value" id="totalInvoices">0</span>
+                                <span class="stat-label">Tổng hóa đơn</span>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-md-3 col-sm-6 mb-3">
-                        <div class="stats-card success">
-                            <div
-                                class="d-flex justify-content-between align-items-center"
-                            >
-                                <div>
-                                    <div
-                                        class="stats-number"
-                                        id="statsTotalAmount"
-                                    >
-                                        0
-                                    </div>
-                                    <div>Tổng giá trị (VND)</div>
-                                </div>
-                                <i
-                                    class="bi bi-currency-exchange fs-1 opacity-50"
-                                ></i>
+                        <div class="stat-card stat-success">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                                </svg>
+                            </div>
+                            <div class="stat-content">
+                                <span class="stat-value" id="thisMonthInvoices">0</span>
+                                <span class="stat-label">Tháng này</span>
                             </div>
                         </div>
-                    </div>
-                    <div class="col-md-3 col-sm-6 mb-3">
-                        <div class="stats-card warning">
-                            <div
-                                class="d-flex justify-content-between align-items-center"
-                            >
-                                <div>
-                                    <div
-                                        class="stats-number"
-                                        id="statsTotalSellers"
-                                    >
-                                        0
-                                    </div>
-                                    <div>Nhà cung cấp</div>
-                                </div>
-                                <i class="bi bi-building fs-1 opacity-50"></i>
+                        <div class="stat-card stat-info">
+                            <div class="stat-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="12" y1="1" x2="12" y2="23"></line>
+                                    <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+                                </svg>
                             </div>
-                        </div>
-                    </div>
-                    <div class="col-md-3 col-sm-6 mb-3">
-                        <div class="stats-card info">
-                            <div
-                                class="d-flex justify-content-between align-items-center"
-                            >
-                                <div>
-                                    <div
-                                        class="stats-number"
-                                        id="statsTotalBuyers"
-                                    >
-                                        0
-                                    </div>
-                                    <div>Khách hàng</div>
-                                </div>
-                                <i class="bi bi-people fs-1 opacity-50"></i>
+                            <div class="stat-content">
+                                <span class="stat-value" id="totalAmount">0</span>
+                                <span class="stat-label">Tổng giá trị (VND)</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="card">
-                    <div
-                        class="card-header d-flex justify-content-between align-items-center"
-                    >
-                        <span
-                            ><i class="bi bi-list-ul me-2"></i>Hóa đơn gần
-                            đây</span
-                        >
-                        <button
-                            class="btn btn-sm btn-primary"
-                            onclick="showSection('upload')"
-                        >
-                            <i class="bi bi-plus-lg me-1"></i>Upload mới
-                        </button>
+                <!-- Search/Filter Section -->
+                <div class="filter-card">
+                    <div class="filter-header">
+                        <h2 class="filter-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <path d="m21 21-4.35-4.35"></path>
+                            </svg>
+                            Tìm kiếm hóa đơn
+                        </h2>
                     </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Ký hiệu - Số HĐ</th>
-                                        <th>Ngày lập</th>
-                                        <th>Người bán</th>
-                                        <th>Người mua</th>
-                                        <th class="text-end">Tổng tiền</th>
-                                        <th class="text-center">Thao tác</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="recentInvoicesTable">
-                                    <tr>
-                                        <td
-                                            colspan="6"
-                                            class="text-center py-4 text-muted"
-                                        >
-                                            <i
-                                                class="bi bi-inbox fs-1 d-block mb-2"
-                                            ></i>
-                                            Chưa có hóa đơn nào
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+                    <form id="filterForm" class="filter-form">
+                        <div class="filter-grid">
+                            <div class="filter-item">
+                                <label class="filter-label" for="filterInvoiceNumber">Số hóa đơn</label>
+                                <input type="text" class="filter-input" id="filterInvoiceNumber"
+                                    placeholder="Nhập số hóa đơn..." />
+                            </div>
+                            <div class="filter-item">
+                                <label class="filter-label" for="filterInvoiceTemplate">Ký hiệu</label>
+                                <input type="text" class="filter-input" id="filterInvoiceTemplate"
+                                    placeholder="Nhập ký hiệu..." />
+                            </div>
+                            <div class="filter-item">
+                                <label class="filter-label" for="filterSellerTaxCode">MST người bán</label>
+                                <input type="text" class="filter-input" id="filterSellerTaxCode"
+                                    placeholder="Nhập MST..." />
+                            </div>
+                            <div class="filter-item">
+                                <label class="filter-label" for="filterIssueDate">Ngày lập</label>
+                                <input type="text" class="filter-input" id="filterIssueDate"
+                                    placeholder="Chọn ngày..." />
+                            </div>
                         </div>
+                        <div class="filter-actions">
+                            <button type="button" class="btn-filter-reset" onclick="resetFilter()"
+                                aria-label="Xóa bộ lọc">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M3 6h18"></path>
+                                    <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                                    <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                                </svg>
+                                Xóa bộ lọc
+                            </button>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- Invoice Table -->
+                <div class="table-card">
+                    <div class="table-header">
+                        <h2 class="table-title">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                <polyline points="14 2 14 8 20 8"></polyline>
+                            </svg>
+                            Danh sách hóa đơn
+                        </h2>
+                        <span class="table-count" id="invoiceCount">0 hóa đơn</span>
+                    </div>
+                    <div class="table-wrapper">
+                        <table class="invoice-table">
+                            <thead>
+                                <tr>
+                                    <th>Ký hiệu - Số HĐ</th>
+                                    <th>Ngày lập</th>
+                                    <th>Người bán</th>
+                                    <th>Người mua</th>
+                                    <th class="text-end">Tổng tiền</th>
+                                    <th class="text-center">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recentInvoicesTable">
+                                <tr>
+                                    <td colspan="6" class="empty-state">
+                                        <div class="empty-content">
+                                            <svg width="64" height="64" viewBox="0 0 24 24" fill="none"
+                                                stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                                stroke-linejoin="round">
+                                                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z">
+                                                </path>
+                                                <polyline points="14 2 14 8 20 8"></polyline>
+                                                <line x1="16" y1="13" x2="8" y2="13"></line>
+                                                <line x1="16" y1="17" x2="8" y2="17"></line>
+                                            </svg>
+                                            <p class="empty-title">Chưa có hóa đơn nào</p>
+                                            <p class="empty-text">Nhấn nút Upload để thêm hóa đơn mới</p>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </section>
 
             <!-- Upload Section -->
             <section id="uploadSection" style="display: none">
-                <div class="row">
-                    <div class="col-lg-8 mx-auto">
-                        <div class="card">
-                            <div class="card-header">
-                                <i class="bi bi-cloud-upload me-2"></i>Upload
-                                Hóa đơn mới
-                            </div>
-                            <div class="card-body">
-                                <form id="uploadForm">
-                                    <div class="mb-4">
-                                        <label class="form-label fw-semibold">
-                                            <i
-                                                class="bi bi-file-earmark-code me-1"
-                                            ></i
-                                            >File XML hóa đơn
-                                        </label>
-                                        <div
-                                            class="upload-zone"
-                                            id="xmlDropZone"
-                                        >
-                                            <input
-                                                type="file"
-                                                id="xmlFile"
-                                                accept=".xml"
-                                                required
-                                            />
-                                            <i
-                                                class="bi bi-file-earmark-code"
-                                            ></i>
-                                            <p class="mt-2 mb-1">
-                                                Kéo thả file XML hoặc click để
-                                                chọn
-                                            </p>
-                                            <small
-                                                class="text-muted"
-                                                id="xmlFileName"
-                                                >Chưa chọn file</small
-                                            >
-                                        </div>
-                                    </div>
-
-                                    <div class="mb-4">
-                                        <label class="form-label fw-semibold">
-                                            <i
-                                                class="bi bi-file-earmark-pdf me-1"
-                                            ></i
-                                            >File PDF hóa đơn
-                                        </label>
-                                        <div
-                                            class="upload-zone"
-                                            id="pdfDropZone"
-                                        >
-                                            <input
-                                                type="file"
-                                                id="pdfFile"
-                                                accept=".pdf"
-                                                required
-                                            />
-                                            <i
-                                                class="bi bi-file-earmark-pdf"
-                                            ></i>
-                                            <p class="mt-2 mb-1">
-                                                Kéo thả file PDF hoặc click để
-                                                chọn
-                                            </p>
-                                            <small
-                                                class="text-muted"
-                                                id="pdfFileName"
-                                                >Chưa chọn file</small
-                                            >
-                                        </div>
-                                    </div>
-
-                                    <div class="d-grid gap-2">
-                                        <button
-                                            type="submit"
-                                            class="btn btn-primary btn-lg"
-                                        >
-                                            <i
-                                                class="bi bi-cloud-upload me-2"
-                                            ></i
-                                            >Upload Hóa đơn
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="btn btn-outline-secondary"
-                                            onclick="cancelUpload()"
-                                        >
-                                            <i class="bi bi-x-circle me-2"></i
-                                            >Hủy
-                                        </button>
-                                    </div>
-                                </form>
-                            </div>
+                <div class="upload-container">
+                    <div class="upload-card">
+                        <div class="upload-header">
+                            <button type="button" class="btn-back" onclick="cancelUpload()" aria-label="Quay lại">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                    stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="m15 18-6-6 6-6" />
+                                </svg>
+                            </button>
+                            <h2 class="upload-title">Upload hóa đơn mới</h2>
+                            <p class="upload-subtitle">Tải lên file XML và PDF của hóa đơn điện tử</p>
                         </div>
+                        <form id="uploadForm" class="upload-form">
+                            <div class="upload-grid">
+                                <div class="upload-zone-wrapper">
+                                    <label class="upload-label">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                            <line x1="9" y1="15" x2="15" y2="15"></line>
+                                        </svg>
+                                        File XML hóa đơn
+                                    </label>
+                                    <div class="upload-zone" id="xmlDropZone">
+                                        <input type="file" id="xmlFile" accept=".xml" multiple required />
+                                        <div class="upload-zone-content">
+                                            <div class="upload-icon xml">
+                                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                                    stroke-linejoin="round">
+                                                    <path
+                                                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z">
+                                                    </path>
+                                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                                    <path d="M9 15l2 2 4-4"></path>
+                                                </svg>
+                                            </div>
+                                            <p class="upload-zone-text">Kéo thả file XML hoặc click để chọn</p>
+                                            <span class="upload-zone-hint">Tối đa 10 file</span>
+                                            <span class="upload-file-name" id="xmlFileName">Chưa chọn file</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="upload-zone-wrapper">
+                                    <label class="upload-label">
+                                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none"
+                                            stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                                            stroke-linejoin="round">
+                                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                            <polyline points="14 2 14 8 20 8"></polyline>
+                                        </svg>
+                                        File PDF hóa đơn
+                                    </label>
+                                    <div class="upload-zone" id="pdfDropZone">
+                                        <input type="file" id="pdfFile" accept=".pdf" multiple required />
+                                        <div class="upload-zone-content">
+                                            <div class="upload-icon pdf">
+                                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none"
+                                                    stroke="currentColor" stroke-width="1.5" stroke-linecap="round"
+                                                    stroke-linejoin="round">
+                                                    <path
+                                                        d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z">
+                                                    </path>
+                                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                                </svg>
+                                            </div>
+                                            <p class="upload-zone-text">Kéo thả file PDF hoặc click để chọn</p>
+                                            <span class="upload-zone-hint">Tối đa 10 file</span>
+                                            <span class="upload-file-name" id="pdfFileName">Chưa chọn file</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="upload-actions">
+                                <button type="button" class="btn-cancel" onclick="cancelUpload()">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M18 6 6 18"></path>
+                                        <path d="m6 6 12 12"></path>
+                                    </svg>
+                                    Hủy
+                                </button>
+                                <button type="submit" class="btn-submit">
+                                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                        stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                                        <polyline points="17 8 12 3 7 8"></polyline>
+                                        <line x1="12" y1="3" x2="12" y2="15"></line>
+                                    </svg>
+                                    Upload hóa đơn
+                                </button>
+                            </div>
+                        </form>
                     </div>
                 </div>
             </section>
 
-            <!-- Search Section -->
+            <!-- Search Section (Hidden - kept for compatibility) -->
             <section id="searchSection" style="display: none">
-                <div class="card mb-4">
-                    <div class="card-header">
-                        <i class="bi bi-funnel me-2"></i>Bộ lọc tìm kiếm
-                    </div>
-                    <div class="card-body">
-                        <form id="searchForm">
-                            <div class="row g-3">
-                                <div class="col-md-3">
-                                    <label class="form-label">Số hóa đơn</label>
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="filterInvoiceNumber"
-                                        placeholder="Nhập số HĐ"
-                                    />
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Ký hiệu HĐ</label>
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="filterInvoiceTemplate"
-                                        placeholder="Ký hiệu"
-                                    />
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label"
-                                        >MST người bán</label
-                                    >
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="filterSellerTaxCode"
-                                        placeholder="MST"
-                                    />
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label"
-                                        >MST người mua</label
-                                    >
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="filterBuyerTaxCode"
-                                        placeholder="MST"
-                                    />
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label"
-                                        >Tên người bán</label
-                                    >
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="filterSellerName"
-                                        placeholder="Tên"
-                                    />
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label"
-                                        >Tên người mua</label
-                                    >
-                                    <input
-                                        type="text"
-                                        class="form-control"
-                                        id="filterBuyerName"
-                                        placeholder="Tên"
-                                    />
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Từ ngày</label>
-                                    <input
-                                        type="date"
-                                        class="form-control"
-                                        id="filterFromDate"
-                                    />
-                                </div>
-                                <div class="col-md-3">
-                                    <label class="form-label">Đến ngày</label>
-                                    <input
-                                        type="date"
-                                        class="form-control"
-                                        id="filterToDate"
-                                    />
-                                </div>
-                            </div>
-                            <div class="mt-3 d-flex gap-2">
-                                <button type="submit" class="btn btn-primary">
-                                    <i class="bi bi-search me-1"></i>Tìm kiếm
-                                </button>
-                                <button
-                                    type="button"
-                                    class="btn btn-outline-secondary"
-                                    onclick="resetSearch()"
-                                >
-                                    <i class="bi bi-x-circle me-1"></i>Xóa bộ
-                                    lọc
-                                </button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-                <div class="card">
-                    <div
-                        class="card-header d-flex justify-content-between align-items-center"
-                    >
-                        <span
-                            ><i class="bi bi-list-ul me-2"></i>Kết quả tìm
-                            kiếm</span
-                        >
-                        <span class="badge bg-primary" id="searchResultCount"
-                            >0 hóa đơn</span
-                        >
-                    </div>
-                    <div class="card-body p-0">
-                        <div class="table-responsive">
-                            <table class="table table-hover mb-0">
-                                <thead>
-                                    <tr>
-                                        <th>Ký hiệu - Số HĐ</th>
-                                        <th>Ngày lập</th>
-                                        <th>Người bán</th>
-                                        <th>Người mua</th>
-                                        <th class="text-end">Tổng tiền</th>
-                                        <th class="text-center">Thao tác</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="searchResultsTable">
-                                    <tr>
-                                        <td
-                                            colspan="6"
-                                            class="text-center py-4 text-muted"
-                                        >
-                                            <i
-                                                class="bi bi-search fs-1 d-block mb-2"
-                                            ></i>
-                                            Nhập điều kiện và nhấn Tìm kiếm
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    <div class="card-footer">
-                        <nav
-                            id="paginationNav"
-                            aria-label="Page navigation"
-                            class="d-flex justify-content-center"
-                        >
-                            <ul class="pagination mb-0" id="pagination"></ul>
-                        </nav>
-                    </div>
-                </div>
             </section>
         </div>
+    </main>
 
-        <!-- Invoice Detail Modal -->
-        <div class="modal fade" id="invoiceDetailModal" tabindex="-1">
-            <div class="modal-dialog modal-xl">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="bi bi-receipt me-2"></i>Chi tiết Hóa đơn
-                        </h5>
-                        <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                        ></button>
+    <!-- Invoice Detail Modal -->
+    <div class="modal fade" id="invoiceDetailModal" tabindex="-1">
+        <div class="modal-dialog modal-xl modal-dialog-centered">
+            <div class="modal-content modal-modern">
+                <div class="modal-header-modern">
+                    <div class="modal-title-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        <h5 class="modal-title-modern">Chi tiết hóa đơn</h5>
                     </div>
-                    <div class="modal-body" id="invoiceDetailContent">
-                        <!-- Content loaded dynamically -->
-                    </div>
-                    <div class="modal-footer">
-                        <button
-                            type="button"
-                            class="btn btn-outline-primary"
-                            onclick="downloadPdf()"
-                        >
-                            <i class="bi bi-file-pdf me-1"></i>Tải PDF
-                        </button>
-                        <button
-                            type="button"
-                            class="btn btn-outline-primary"
-                            onclick="downloadXml()"
-                        >
-                            <i class="bi bi-file-code me-1"></i>Tải XML
-                        </button>
-                        <button
-                            type="button"
-                            class="btn btn-outline-warning"
-                            onclick="showUpdateModal()"
-                        >
-                            <i class="bi bi-pencil me-1"></i>Cập nhật file
-                        </button>
-                        <button
-                            type="button"
-                            class="btn btn-outline-danger"
-                            onclick="showDeleteConfirm()"
-                        >
-                            <i class="bi bi-trash me-1"></i>Xóa
-                        </button>
-                        <button
-                            type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal"
-                        >
-                            Đóng
-                        </button>
-                    </div>
+                    <button type="button" class="btn-modal-close" data-bs-dismiss="modal" aria-label="Đóng">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 6 6 18"></path>
+                            <path d="m6 6 12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body-modern" id="invoiceDetailContent">
+                    <!-- Content loaded dynamically -->
+                </div>
+                <div class="modal-footer-modern">
+                    <button type="button" class="btn-action btn-pdf" onclick="downloadPdf()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                        </svg>
+                        Tải PDF
+                    </button>
+                    <button type="button" class="btn-action btn-xml" onclick="downloadXml()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                            <polyline points="14 2 14 8 20 8"></polyline>
+                            <polyline points="8 13 10 15 14 11"></polyline>
+                        </svg>
+                        Tải XML
+                    </button>
+                    <button type="button" class="btn-action btn-update" onclick="showUpdateModal()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                            <path d="m15 5 4 4"></path>
+                        </svg>
+                        Cập nhật
+                    </button>
+                    <button type="button" class="btn-action btn-delete" onclick="showDeleteConfirm()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18"></path>
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                        </svg>
+                        Xóa
+                    </button>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Delete Confirmation Modal -->
-        <div class="modal fade" id="deleteConfirmModal" tabindex="-1">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header bg-danger text-white">
-                        <h5 class="modal-title">
-                            <i class="bi bi-exclamation-triangle me-2"></i>Xác
-                            nhận xóa
-                        </h5>
-                        <button
-                            type="button"
-                            class="btn-close btn-close-white"
-                            data-bs-dismiss="modal"
-                        ></button>
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteConfirmModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-modern">
+                <div class="modal-header-modern modal-header-danger">
+                    <div class="modal-title-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path>
+                            <path d="M12 9v4"></path>
+                            <path d="M12 17h.01"></path>
+                        </svg>
+                        <h5 class="modal-title-modern">Xác nhận xóa</h5>
                     </div>
-                    <div class="modal-body">
-                        <p>Bạn có chắc chắn muốn xóa hóa đơn này?</p>
-                        <p
-                            class="text-danger fw-bold"
-                            id="deleteInvoiceInfo"
-                        ></p>
-                        <div class="mb-3">
-                            <label class="form-label">Nhập mật khẩu xóa:</label>
-                            <input
-                                type="password"
-                                class="form-control"
-                                id="deletePassword"
-                                placeholder="Mật khẩu"
-                            />
+                    <button type="button" class="btn-modal-close" data-bs-dismiss="modal" aria-label="Đóng">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 6 6 18"></path>
+                            <path d="m6 6 12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body-modern">
+                    <p class="delete-warning">Bạn có chắc chắn muốn xóa hóa đơn này?</p>
+                    <p class="delete-info" id="deleteInvoiceInfo"></p>
+                    <div class="form-group">
+                        <label class="form-label-modern" for="deletePassword">Nhập mật khẩu xóa:</label>
+                        <input type="password" class="form-input-modern" id="deletePassword"
+                            placeholder="Nhập mật khẩu..." />
+                    </div>
+                </div>
+                <div class="modal-footer-modern">
+                    <button type="button" class="btn-action btn-secondary" data-bs-dismiss="modal">
+                        Hủy
+                    </button>
+                    <button type="button" class="btn-action btn-danger" onclick="confirmDelete()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 6h18"></path>
+                            <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path>
+                            <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path>
+                        </svg>
+                        Xóa hóa đơn
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Update Files Modal -->
+    <div class="modal fade" id="updateFilesModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-modern">
+                <div class="modal-header-modern">
+                    <div class="modal-title-wrapper">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path>
+                            <path d="m15 5 4 4"></path>
+                        </svg>
+                        <h5 class="modal-title-modern">Cập nhật file</h5>
+                    </div>
+                    <button type="button" class="btn-modal-close" data-bs-dismiss="modal" aria-label="Đóng">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 6 6 18"></path>
+                            <path d="m6 6 12 12"></path>
+                        </svg>
+                    </button>
+                </div>
+                <div class="modal-body-modern">
+                    <form id="updateFilesForm">
+                        <div class="form-group">
+                            <label class="form-label-modern" for="updateXmlFile">File XML mới (tùy chọn)</label>
+                            <input type="file" class="form-input-modern form-file" id="updateXmlFile" accept=".xml" />
                         </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button
-                            type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal"
-                        >
-                            Hủy
-                        </button>
-                        <button
-                            type="button"
-                            class="btn btn-danger"
-                            onclick="confirmDelete()"
-                        >
-                            <i class="bi bi-trash me-1"></i>Xóa hóa đơn
-                        </button>
-                    </div>
+                        <div class="form-group">
+                            <label class="form-label-modern" for="updatePdfFile">File PDF mới (tùy chọn)</label>
+                            <input type="file" class="form-input-modern form-file" id="updatePdfFile" accept=".pdf" />
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label-modern" for="updateUserName">Tên người cập nhật</label>
+                            <input type="text" class="form-input-modern" id="updateUserName"
+                                placeholder="Nhập tên của bạn..." />
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer-modern">
+                    <button type="button" class="btn-action btn-secondary" data-bs-dismiss="modal">
+                        Hủy
+                    </button>
+                    <button type="button" class="btn-action btn-primary" onclick="submitUpdateFiles()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        Cập nhật
+                    </button>
                 </div>
             </div>
         </div>
+    </div>
 
-        <!-- Update Files Modal -->
-        <div class="modal fade" id="updateFilesModal" tabindex="-1">
-            <div class="modal-dialog">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title">
-                            <i class="bi bi-pencil me-2"></i>Cập nhật file
-                        </h5>
-                        <button
-                            type="button"
-                            class="btn-close"
-                            data-bs-dismiss="modal"
-                        ></button>
-                    </div>
-                    <div class="modal-body">
-                        <form id="updateFilesForm">
-                            <div class="mb-3">
-                                <label class="form-label"
-                                    >File XML mới (tùy chọn)</label
-                                >
-                                <input
-                                    type="file"
-                                    class="form-control"
-                                    id="updateXmlFile"
-                                    accept=".xml"
-                                />
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label"
-                                    >File PDF mới (tùy chọn)</label
-                                >
-                                <input
-                                    type="file"
-                                    class="form-control"
-                                    id="updatePdfFile"
-                                    accept=".pdf"
-                                />
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label"
-                                    >Tên người cập nhật</label
-                                >
-                                <input
-                                    type="text"
-                                    class="form-control"
-                                    id="updateUserName"
-                                    placeholder="Nhập tên của bạn"
-                                />
-                            </div>
-                        </form>
-                    </div>
-                    <div class="modal-footer">
-                        <button
-                            type="button"
-                            class="btn btn-secondary"
-                            data-bs-dismiss="modal"
-                        >
-                            Hủy
-                        </button>
-                        <button
-                            type="button"
-                            class="btn btn-primary"
-                            onclick="submitUpdateFiles()"
-                        >
-                            <i class="bi bi-check-lg me-1"></i>Cập nhật
-                        </button>
-                    </div>
-                </div>
-            </div>
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <p class="footer-text">© 2024 E-Invoice Hub. Hệ thống quản lý hóa đơn điện tử.</p>
         </div>
+    </footer>
 
-        <script src="js/vendor/bootstrap.bundle.min.js"></script>
-        <script src="js/app.js"></script>
-    </body>
+    <script src="js/vendor/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/vn.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
 </html>

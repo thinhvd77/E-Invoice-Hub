@@ -22,3 +22,11 @@ Thumbs.db
 # Build
 dist/
 build/
+
+.github
+
+.shared
+
+nginx/
+
+
